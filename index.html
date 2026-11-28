@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Happy Birthday 01.01.2027 🎂✨</title>
+  <style>
+    @import url('https://googleapis.com');
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at center, #241409 0%, #050505 100%);
+      color: #fff;
+      font-family: 'Cairo', sans-serif;
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      user-select: none;
+    }
+
+    canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+
+    /* شاشة العد التنازلي */
+    #countdown-screen { text-align: center; z-index: 2; padding: 15px; width: 100%; max-width: 600px; }
+    #countdown-screen h1 {
+      font-size: clamp(1.3rem, 5vw, 2.2rem);
+      color: #ff9f1c;
+      text-shadow: 0 0 15px rgba(255, 159, 28, 0.5);
+      margin-bottom: 25px;
+    }
+
+    .timer-box {
+      display: flex;
+      gap: clamp(8px, 2.5vw, 15px);
+      justify-content: center;
+      direction: ltr;
+      padding: 0 10px;
+    }
+
+    .time-unit {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255, 159, 28, 0.4);
+      border-radius: 15px;
+      padding: clamp(10px, 3vw, 18px) clamp(8px, 2.5vw, 20px);
+      flex: 1;
+      max-width: 110px;
+    }
+
+    .time-unit span { display: block; font-size: clamp(1.5rem, 6vw, 2.4rem); font-weight: 800; }
+    .time-unit small { color: #ffbf69; font-size: clamp(0.75rem, 2.5vw, 0.95rem); }
+
+    /* شاشة الاحتفال والكيكة */
+    #celebration-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      text-align: center;
+      width: 100%;
+      padding: 15px;
+    }
+
+    .bday-title {
+      font-size: clamp(1.6rem, 6vw, 2.6rem);
+      color: #ffbf69;
+      text-shadow: 0 0 20px #ff9f1c;
+      margin-bottom: 30px;
+      animation: pulse 1.5s infinite;
+    }
+
+    .cake-wrapper {
+      transform: scale(clamp(0.75, 22vw / 100, 1.1));
+      margin: 15px 0;
+    }
+
+    .cake { position: relative; width: 220px; height: 140px; margin: 0 auto; }
+    .plate { width: 260px; height: 15px; background: #eee; border-radius: 10px; position: absolute; bottom: -10px; left: -20px; }
+    .layer-bottom { width: 220px; height: 65px; background: #592e2e; border-radius: 10px 10px 0 0; position: absolute; bottom: 5px; }
+    .layer-top { width: 180px; height: 55px; background: #803d3b; border-radius: 10px 10px 0 0; position: absolute; bottom: 70px; left: 20px; }
+    .icing { width: 186px; height: 22px; background: #ff8fa3; border-radius: 10px; position: absolute; bottom: 108px; left: 17px; }
+    .candles { position: absolute; bottom: 125px; left: 45px; display: flex; gap: 35px; }
+    .candle { width: 12px; height: 45px; background: repeating-linear-gradient(45deg, #fff, #fff 5px, #ff4d6d 5px, #ff4d6d 10px); border-radius: 4px; position: relative; }
+    .flame { width: 14px; height: 22px; background: radial-gradient(circle, #fff 20%, #ffbe0b 60%, #fb5607 100%); border-radius: 50% 50% 20% 20%; position: absolute; top: -24px; left: -1px; box-shadow: 0 0 15px #ffbe0b; animation: flicker 0.3s infinite alternate; transition: 0.5s; }
+    .flame.out { opacity: 0; transform: scale(0); }
+
+    #blow-btn {
+      margin-top: 35px;
+      padding: clamp(12px, 3vw, 15px) clamp(30px, 8vw, 45px);
+      font-size: clamp(1.1rem, 4vw, 1.4rem);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(45deg, #ff5400, #ff9f1c);
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(255, 159, 28, 0.6);
+    }
+
+    /* صندوق الأمنية بمعايير مناسبة للصورة الأفقية */
+    #wish-modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.88);
+      z-index: 10;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+    }
+
+    .wish-card {
+      background: #1f140d;
+      border: 2px solid #ff9f1c;
+      border-radius: 22px;
+      padding: 18px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(255, 159, 28, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-height: 92dvh;
+    }
+
+    /* إطار الصورة بمعايير النسبة الأفقية 3:2 لضمان ظهور كل الزوايا والنصوص */
+    .image-frame {
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #ffbf69;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+      margin-bottom: 14px;
+      background: #000;
+    }
+
+    .image-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain; /* يعرض الصورة كاملة 100% بدون قص أي طرف */
+      display: block;
+    }
+
+    .speech-bubble {
+      background: linear-gradient(45deg, #ff5400, #ff9f1c);
+      color: #fff;
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: clamp(1rem, 4vw, 1.2rem);
+      margin-bottom: 12px;
+    }
+
+    #wish-input {
+      width: 100%;
+      height: 85px;
+      background: #120b07;
+      border: 1px solid #ffbf69;
+      border-radius: 12px;
+      color: #fff;
+      padding: 10px 12px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.95rem;
+      resize: none;
+      margin-bottom: 12px;
+    }
+
+    #save-wish-btn {
+      background: #ffbe0b;
+      color: #1a0b05;
+      border: none;
+      padding: 10px 25px;
+      border-radius: 25px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    #test-btn {
+      position: fixed;
+      bottom: 15px;
+      left: 15px;
+      background: #ff9f1c;
+      color: #1a0b05;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      z-index: 20;
+    }
+
+    @keyframes flicker { 0% { transform: scale(1) rotate(-2deg); } 100% { transform: scale(1.1) rotate(2deg); } }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <div id="countdown-screen">
+    <h1>العد التنازلي ليوم 1 / 1 / 2027 🎂✨</h1>
+    <div class="timer-box">
+      <div class="time-unit"><span id="days">--</span><small>يوم</small></div>
+      <div class="time-unit"><span id="hours">--</span><small>ساعة</small></div>
+      <div class="time-unit"><span id="minutes">--</span><small>دقيقة</small></div>
+      <div class="time-unit"><span id="seconds">--</span><small>ثانية</small></div>
+    </div>
+  </div>
+
+  <div id="celebration-screen">
+    <div class="bday-title">كل عام وأنت بألف خير! 🎉✨</div>
+    <div class="cake-wrapper">
+      <div class="cake">
+        <div class="candles">
+          <div class="candle"><div class="flame"></div></div>
+          <div class="candle"><div class="flame"></div></div>
+          <div class="candle"><div class="flame"></div></div>
+        </div>
+        <div class="icing"></div>
+        <div class="layer-top"></div>
+        <div class="layer-bottom"></div>
+        <div class="plate"></div>
+      </div>
+    </div>
+    <button id="blow-btn">انفخ الشموع 🌬️🕯️</button>
+  </div>
+
+  <div id="wish-modal">
+    <div class="wish-card">
+      <div class="image-frame">
+        <img src="ichigo.png" onerror="this.src='ichigo.jpg'" alt="Happy Birthday Ichigo">
+      </div>
+      <div class="speech-bubble">اكتب أمنيتك! ✨🎂</div>
+      <textarea id="wish-input" placeholder="اكتب أمنيتك لسنة 2027 هنا..."></textarea>
+      <button id="save-wish-btn">أطلق الأمنية للسماء ✨</button>
+    </div>
+  </div>
+
+  <button id="test-btn">تجربة الاحتفال الآن 🛠️</button>
+
+  <audio id="boomAudio" src="boom.mp3" preload="auto"></audio>
+  <audio id="bdayAudio" src="bday.mp3" preload="auto" loop></audio>
+
+  <script src="script.js"></script>
+</body>
+</html>
