@@ -13,13 +13,14 @@ function updateCountdown() {
   const now = new Date();
   const year = now.getFullYear();
 
-  if (now.getMonth() === 0 && now.getDate() === 0) {
+  // التحقق إذا كنا اليوم في 1 يناير (الشهر 0 هو يناير، واليوم 1)
+  if (now.getMonth() === 0 && now.getDate() === 1) {
     if (!isCelebrating) startCelebration();
     return;
   }
 
-  let target = new Date(year, 0, 0, 0, 0, 0);
-  if (now > target) target = new Date(year + 1, 0, 0, 0, 0, 0);
+  // الهدف القادم: 1 يناير الساعة 12:00 منتصف الليل من السنة القادمة
+  const target = new Date(year + 1, 0, 1, 0, 0, 0);
 
   const diff = target - now;
   document.getElementById('days').innerText = String(Math.floor(diff / 86400000)).padStart(2, '0');
@@ -34,24 +35,29 @@ updateCountdown();
 function startCelebration() {
   isCelebrating = true;
   countdownScreen.style.display = 'none';
-  testBtn.style.display = 'none';
+  if (testBtn) testBtn.style.display = 'none';
   celebrationScreen.style.display = 'flex';
   launchRandomFirework();
   setInterval(launchRandomFirework, 1400);
 }
 
-testBtn.addEventListener('click', startCelebration);
+if (testBtn) {
+  testBtn.addEventListener('click', startCelebration);
+}
 
 blowBtn.addEventListener('click', () => {
   document.querySelectorAll('.flame').forEach(f => f.classList.add('out'));
   blowBtn.style.display = 'none';
-  bdayAudio.play().catch(() => {});
-  setTimeout(() => { wishModal.style.display = 'flex'; }, 1000);
+  if (bdayAudio) bdayAudio.play().catch(() => {});
+
+  setTimeout(() => {
+    wishModal.style.display = 'flex';
+  }, 1000);
 });
 
 saveWishBtn.addEventListener('click', () => {
   if (!document.getElementById('wish-input').value.trim()) {
-    alert("اكتب أمنيتك أولاً! 👻");
+    alert("اكتب أمنيتك أولاً! ✨");
     return;
   }
   wishModal.style.display = 'none';
@@ -88,6 +94,7 @@ class Particle {
 }
 
 function playBoom() {
+  if (!boomAudio) return;
   const s = boomAudio.cloneNode();
   s.play().catch(() => {});
   setTimeout(() => { s.pause(); s.currentTime = 0; s.remove(); }, 2000);
